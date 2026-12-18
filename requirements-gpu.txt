@@ -1,0 +1,4 @@
+# Optional NVIDIA CUDA 12.x backend. Recommended Python 3.12 in a separate venv.
+# A compatible installed NVIDIA driver is required. Do not mix CuPy variants.
+-r requirements.txt
+cupy-cuda12x[ctk]>=14.2,<15

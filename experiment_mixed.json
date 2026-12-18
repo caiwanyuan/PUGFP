@@ -1,0 +1,30 @@
+{
+  "experiment_type": "mixed",
+  "input_root": "data/mix/0001",
+  "roi_file": "data/mix/mixed.npz",
+  "metal_row": 400,
+  "plane_row": 790,
+  "phase_config": {
+    "layout": "sequence",
+    "exposure_mode": "dual",
+    "n_steps": 12,
+    "periods": [
+      24.0,
+      26.0,
+      28.0
+    ],
+    "phase_step_sign": 1,
+    "b_min": 3.0,
+    "saturation_threshold": 255.0,
+    "lower_threshold": 0.0,
+    "noise_sigma_dn": null,
+    "projector_span": null,
+    "coordinate_origin": 0.0,
+    "risk_threshold": 0.001,
+    "branch_guard_sigma": 3.0,
+    "unwrap_risk_gate": true,
+    "fusion_gate_sigma": 3.0,
+    "fusion_gate_max_rad": 0.25,
+    "fusion_preserve_order": true
+  }
+}

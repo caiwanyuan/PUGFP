@@ -1,0 +1,9 @@
+﻿method,standard_plane,metal,union
+single_exposure_0°,86.97,92.84,88.61
+single_exposure_45°,91.89,89.54,91.23
+single_exposure_90°,99.43,0.02,71.68
+single_exposure_135°,90.69,95.44,92.01
+multiple_exposure,94.55,96.66,95.13
+polarization_fusion,99.43,96.72,98.67
+ols_select_partial,100.00,96.74,99.05
+ols_fusion,100.00,96.74,99.05
