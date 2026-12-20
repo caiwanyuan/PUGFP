@@ -1,57 +1,109 @@
-# PUGPF · 第 3.3 节混合 HDR 实验
+# PUGPF · Mixed-material HDR experiment
 
-同一视场内的高反射标准平面与黑色金属。这里的 `mix` 对应原工程 `mixed`，范围为图 5–7、表 2–3。只计算相位、覆盖率和权重，无需三维标定。
+This repository contains the code and measured CSV data for Section 3.3 of *Phase-uncertainty-guided fusion of polarization channels for high dynamic range fringe projection profilometry* (Figures 5–7 and Tables 2–3).
 
-## 1. 使用包内实测数据
+The experiment compares eight methods on a highly reflective reference plane and a black metal sample in the same field of view. It evaluates phase, valid phase coverage, and polarization channel weights. No 3D calibration is required. The `mix` dataset corresponds to `mixed` in the original project.
 
-解压后进入含 `run.py` 的目录，建议使用 Python 3.12。在终端运行以下两条命令。
+## 1. Run the experiment with the included CSV files
+
+We recommend Python 3.12. Run these commands from the repository root, where `run.py` is located.
 
 ```bash
 python -m pip install -r requirements.txt
 python run.py
 ```
 
-默认运行 `mix`。结果位于 `results/mix/`，再次运行会更新该目录中的同名文件。
+The default mode, `mix`, writes to `results/mix/`. Running it again overwrites files with the same names.
 
-| 输出 | 用途 |
+| Output | Description |
 | --- | --- |
-| `Fig6_*.png/pdf` | 周期 24 px 的通道权重，黑色金属第 400 行，平面第 790 行 |
-| `Fig7_*.png/pdf` | 平面第 790 行的八种方法预测相位标准差，单位 rad |
-| `fusion_check_y790.csv` | 对四通道均有效的 1,000 列重新融合，逐列对照存档 |
-| `Table2_from_counts_pct.csv`、`coverage_check.csv` | 重算八种方法的覆盖率，核对论文表 2 与图 5 标注 |
+| `Fig6_weight_heatmap_p24.png` and `.pdf` | Channel weights for the 24 px fringe period along row 400 of the metal sample and row 790 of the plane. |
+| `Fig7_predicted_phase_sd_y790.png` and `.pdf` | Predicted phase standard deviation in radians for all eight methods along row 790 of the plane. |
+| `fusion_check_y790.csv` and `fusion_check.json` | Comparison of recomputed and archived fusion results at 1,000 columns where all four channels are valid. The JSON file summarizes the largest differences. |
+| `Table2_from_counts_pct.csv` and `coverage_check.csv` | Coverage percentages recomputed from pixel counts for all eight methods, with comparisons to Table 2 and the labels in Figure 5. |
+| `roi_versions.csv` | Combined coverage across the plane and metal regions of interest (ROIs) for each set of masks. |
 
-**数据范围**　随包提供 `mix` 实测 CSV、投稿稿图 5–7 和表 2–3。当前材料中没有该场景完整的 72 张 BMP、原始 ROI 或逐像素结果。图 5 原图和表 3 的整区均值可在 `reference/` 查看，重新计算需用下节的完整输入。两套 ROI 的覆盖率分别为 99.09% 和 99.05%，详见 [数据说明](data/mix/NOTES.md)。
+### What the included data can reproduce
 
-## 2. 用完整数据重算图 5–7 和表 2–3
+The [measured CSV files](data/mix/) let you regenerate Figures 6 and 7, check the fusion calculation, and recompute coverage from archived pixel counts. The [reference files](reference/) include Figures 5–7 and Tables 2–3 from the manuscript.
 
-**已有原工程结果**　将路径换成包含各方法子目录和 `_captures` 的那一级。
+Regenerating the absolute phase maps in Figure 5 and the mean channel weights over each full ROI in Table 3 requires the inputs described in Section 2. This release omits the original 72 BMP frames, ROI masks, and per-pixel results.
+
+**Coverage depends on the ROI masks.** PUGPF covers **99.09%** of the combined ROI in the eight-method dataset and **99.05%** in the archived dataset. Table 2 reports 99.05%. The combined percentage alone cannot identify which masks were used for the manuscript. See the [data notes](data/mix/NOTES.md) (in Chinese) for pixel counts by material.
+
+## 2. Regenerate Figures 5–7 and Tables 2–3 with complete data
+
+Use either saved per-pixel results or the original fringe images and ROI masks.
+
+### Option A. Load saved results
+
+Set `--run` to the directory containing `_captures/` and the individual method directories. This can be a `mixed` run from the original project or the `maps/` directory from a previous `raw` run.
 
 ```bash
-python run.py saved --run "D:/results/0001/mixed_实际批次名" --capture 0001
+python run.py saved --run "D:/results/0001/mixed_example" --capture 0001
 ```
 
-**从原始条纹计算**　将 72 张 8 位灰度 DoFP 马赛克 BMP 放在 `data/mix/0001/`。按文件名末尾数字排序，前 36 张低曝光，后 36 张高曝光。每组依次为 24、26、28 px 三个周期，每周期 12 步。只有 0° 双曝光对照使用低曝光图。
+### Option B. Process raw fringe images
 
-将掩膜放到 `data/mix/mixed.npz`。如无掩膜，在有图形界面的电脑运行 `python select_roi.py`，依次圈选平面和金属。单击起点闭合，Enter 确认，R 重画。重新圈选会改变统计分母。
+Place all **72 frames** in `data/mix/0001/` as 8-bit grayscale BMP files. Keep the original mosaic from the division-of-focal-plane (DoFP) polarization camera. The loader sorts the files by the number at the end of each filename, before `.bmp`.
+
+| Frames in sorted order | Exposure | Fringe periods in acquisition order | Phase steps per period |
+| --- | --- | --- | --- |
+| 1–36 | Low | 24, 26, 28 px | 12 |
+| 37–72 | High | 24, 26, 28 px | 12 |
+
+Only the 0° dual-exposure baseline uses the low-exposure frames.
+
+Save two nonoverlapping binary masks named `standard_plane` and `metal` in `data/mix/mixed.npz`. For the original 2448 × 2048 images, each mask has shape `(1024, 1224)` (rows, columns).
+
+To create the masks on a computer with a graphical display, run the following command.
+
+```bash
+python select_roi.py
+```
+
+Outline the plane first, then the metal sample. Click the starting point to close each polygon. Press **Enter** to accept it or **R** to redraw it. Coverage is the fraction of pixels in the ROI with a valid absolute phase. Redrawing the ROI can change that fraction.
+
+Once the frames and masks are in place, run the solver.
 
 ```bash
 python run.py raw
 ```
 
-也可以保留原有文件位置，使用下列命令。剖面行号从 0 起算，若 ROI 改变，按实际位置调整两行。
+To use files in other locations, specify both paths. Row indices start at zero on the mask grid. Adjust each row so that it crosses the corresponding ROI.
 
 ```bash
 python run.py raw --frames "D:/PUGPF_data/mix/0001" --roi "D:/rois/mixed.npz" --metal-row 400 --plane-row 790
 ```
 
-完整结果保存到 `results/raw_时间戳/` 或 `results/saved_时间戳/`。默认用 CPU。已配置 CUDA 12 的环境可安装 `requirements-gpu.txt`，在 raw 命令末尾加 `--backend cuda`。
+### Output directories and GPU support
 
-## 3. 核心代码与自测
+The program saves each run in `results/raw_<timestamp>/` or `results/saved_<timestamp>/`. The default backend is the CPU. On a system configured for CUDA 12, install the optional GPU dependencies and select the CUDA backend for raw processing.
 
-- `core/four_method_core.py` 串联八种方法。参数见 `experiment_mixed.json`。
-- `core/ols_phase.py` 以至少 6 个有效相移观测拟合正余弦系数及协方差。
-- `core/phase_pipeline.py` 将各通道对齐到共同网格并传播相位方差。
-- `core/channel_fusion.py` 以最小方差通道为参考，检查相位一致性，再按逆方差做圆周加权。
-- `core/polar_hdr_compare.py` 完成三频展开与风险估计。`analysis_mix.py` 统计表格并调用绘图代码。
+```bash
+python -m pip install -r requirements-gpu.txt
+python run.py raw --backend cuda
+```
 
-运行 `python run.py demo` 可用自动生成的 72 帧微型合成条纹测试完整流程。测试数据与实测数据分开保存。运行 `python -m unittest discover -s tests -v` 可执行单元测试。
+## 3. Code overview and tests
+
+| Module | Role |
+| --- | --- |
+| [`core/four_method_core.py`](core/four_method_core.py) | Runs all eight methods with the settings in [`experiment_mixed.json`](experiment_mixed.json). |
+| [`core/ols_phase.py`](core/ols_phase.py) | Estimates the sine and cosine coefficients and their covariance from at least six valid phase-shifting observations. |
+| [`core/phase_pipeline.py`](core/phase_pipeline.py) | Aligns the polarization channels on a common grid and propagates phase variance. |
+| [`core/channel_fusion.py`](core/channel_fusion.py) | Checks phase consistency against the minimum-variance channel, then combines the accepted phases using an inverse-variance-weighted circular mean. |
+| [`core/polar_hdr_compare.py`](core/polar_hdr_compare.py) | Unwraps phase across the three fringe frequencies and estimates the risk of unwrapping errors. |
+| [`analysis_mix.py`](analysis_mix.py) | Computes the table entries and generates the figures. |
+
+To test the full pipeline without measured images, run the demo. It generates 72 small synthetic fringe images and saves the results separately in `results/demo_<timestamp>/`.
+
+```bash
+python run.py demo
+```
+
+Run the unit tests with the following command.
+
+```bash
+python -m unittest discover -s tests -v
+```
