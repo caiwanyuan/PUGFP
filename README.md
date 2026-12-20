@@ -1,3 +1,4 @@
+![Uploading Fig1_polarization_fpp_method.png…]()
 # PUGPF · Mixed-material HDR experiment
 
 This repository contains the code and measured CSV data for Section 3.3 of *Phase-uncertainty-guided fusion of polarization channels for high dynamic range fringe projection profilometry* (Figures 5–7 and Tables 2–3).
