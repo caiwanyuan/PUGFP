@@ -1,5 +1,19 @@
-![Uploading Fig1_polarization_fpp_method.png…]()
-# PUGPF · Mixed-material HDR experiment
+## Method Overview
+
+<p align="center">
+  <img src="./Fig1_polarization_fpp_method.png"
+       width="100%"
+       alt="Overview of the proposed PUGPF framework">
+</p>
+
+<p align="center">
+  <b>Figure 1.</b> Overview of the proposed phase-uncertainty-guided
+  polarization fusion (PUGPF) framework.
+  (a) Polarized fringe projection.
+  (b) Polarization fringe acquisition.
+  (c) Uncertainty-guided phase fusion.
+  (d) Phase-to-shape reconstruction.
+</p>
 
 This repository contains the code and measured CSV data for Section 3.3 of *Phase-uncertainty-guided fusion of polarization channels for high dynamic range fringe projection profilometry* (Figures 5–7 and Tables 2–3).
 
